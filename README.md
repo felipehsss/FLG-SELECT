@@ -2,16 +2,42 @@
 
 Sistema de gestão local para a oficina MN Motors. O aplicativo usa Next.js (App Router) para interface e regras de negócio e PostgreSQL para persistência.
 
-## Rodar no Windows
+## Como rodar o app no Windows
 
-Tenha Node.js 20.9 ou superior e PostgreSQL instalado. Abra o PowerShell na pasta do projeto e execute:
+### 1. Instale os pré-requisitos
+
+- **Node.js** 20.9 ou superior, de preferência uma versão LTS. [Baixar Node.js](https://nodejs.org/en/download)
+- **PostgreSQL** 18, incluído na busca automática do script de inicialização. Mantenha o componente **PostgreSQL Server** selecionado no instalador. [Baixar PostgreSQL para Windows](https://www.postgresql.org/download/windows/)
+- **Git**, se for clonar o repositório. [Baixar Git para Windows](https://git-scm.com/install/windows)
+
+Depois de instalar, abra um novo PowerShell e confira o Node.js e o npm.
+
+```powershell
+node --version
+npm.cmd --version
+```
+
+### 2. Abra a pasta do projeto
+
+Se já tiver os arquivos, abra o PowerShell na pasta que contém `package.json`. Para baixar o projeto pelo Git, execute os comandos abaixo na pasta em que deseja salvá-lo.
+
+```powershell
+git clone https://github.com/felipehsss/pim_flg_select.git
+cd pim_flg_select
+```
+
+### 3. Instale as dependências e inicie o app
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Abra [FLG Select local](http://127.0.0.1:3000). No primeiro início, o comando cria e inicia uma instância PostgreSQL do projeto na porta `55432`, aplica o esquema e carrega dados fictícios. O banco fica em `.local/postgres`. Os registros permanecem entre reinícios. O aplicativo e a instância local escutam apenas no endereço de loopback.
+Na primeira execução, o app cria uma instância PostgreSQL própria na porta `55432`, aplica o esquema e carrega dados fictícios. A configuração padrão dispensa a criação manual do banco e de um arquivo `.env`. Os registros ficam em `.local/postgres` e permanecem entre reinícios.
+
+### 4. Abra no navegador e faça login
+
+Aguarde a mensagem `Ready` no PowerShell. Deixe a janela aberta e acesse a tela de entrada no navegador. [Abrir FLG Select](http://127.0.0.1:3000/entrar)
 
 | Perfil | E-mail | Senha de demonstração |
 | --- | --- | --- |
@@ -19,6 +45,32 @@ Abra [FLG Select local](http://127.0.0.1:3000). No primeiro início, o comando c
 | Funcionário | `funcionario@flgselect.local` | `Oficina2026` |
 
 Os botões na tela de entrada preenchem as credenciais de demonstração. Use o botão de lua ou sol para alternar entre tema claro e escuro.
+
+### 5. Pare o app quando terminar
+
+Pressione `Ctrl+C` no PowerShell. Para encerrar também a instância PostgreSQL do projeto, execute o comando abaixo. Na próxima vez, `npm.cmd run dev` inicia os dois novamente.
+
+```powershell
+npm.cmd run db:stop
+```
+
+## Problemas ao iniciar
+
+- **O script não encontra `initdb` ou `pg_ctl`.** Informe a pasta `bin` da sua instalação do PostgreSQL e execute `npm.cmd run dev` na mesma janela. Ajuste o caminho ao local da instalação.
+
+  ```powershell
+  $env:FLG_POSTGRES_BIN = 'C:\Program Files\PostgreSQL\18\bin'
+  npm.cmd run dev
+  ```
+
+- **A porta 3000 do app está ocupada.** Execute `npm.cmd run dev -- --port 3001` e abra o novo endereço. [Abrir FLG Select na porta 3001](http://127.0.0.1:3001/entrar)
+- **A porta 55432 do PostgreSQL está ocupada.** Escolha uma porta livre, por exemplo `55433`, e mantenha essa configuração nas próximas inicializações.
+
+  ```powershell
+  npm.cmd run db:stop
+  $env:FLG_POSTGRES_PORT = '55433'
+  npm.cmd run dev
+  ```
 
 ## Roteiro para a banca
 
@@ -36,10 +88,11 @@ Os botões na tela de entrada preenchem as credenciais de demonstração. Use o 
 
 ## Comandos locais
 
+Verifique os tipos com `npm.cmd run typecheck`. Para compilar e executar a versão de produção localmente, use os comandos abaixo.
+
 ```powershell
-npm.cmd run typecheck
 npm.cmd run build
 npm.cmd run start
 ```
 
-Use `Ctrl+C` para parar o aplicativo. Execute `npm.cmd run db:stop` para parar o PostgreSQL criado pelo projeto e manter os dados no disco. Se o PostgreSQL estiver em outra pasta, informe `$env:FLG_POSTGRES_BIN` com o caminho da sua pasta `bin`. Para usar uma instância PostgreSQL própria, defina `$env:DATABASE_URL` para um banco dedicado ao projeto antes de iniciar. Se a porta `55432` estiver ocupada, defina `$env:FLG_POSTGRES_PORT` antes de iniciar o banco local.
+O comando `npm.cmd run db:init` prepara o banco sem abrir a interface. Para usar uma instância PostgreSQL própria, defina `$env:DATABASE_URL` na mesma janela antes de iniciar. A URL deve apontar para um banco já criado e dedicado ao projeto, com um usuário que possa criar e alterar as tabelas.
